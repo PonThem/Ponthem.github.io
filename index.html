@@ -76,7 +76,13 @@
                 <h1 class="font-mono text-3xl font-bold text-slate-100 sm:text-4xl">PENGZHEN GUO</h1>
                 <h2 id="typingHeadline" class="terminal-cursor font-mono text-2xl font-semibold text-slate-200 sm:text-3xl"></h2>
                 <p class="max-w-xl text-slate-400">Senior Software Engineer with over 6 years of experience in full-stack development, cloud infrastructure, and technical leadership. Currently serving as an Azure AI Services SRE, ensuring high availability for critical AI modules.</p>
-                <a href="mailto:pengzhenguo2021@gmail.com" class="inline-block rounded border border-cyan-400/50 bg-cyan-400/10 px-6 py-2 font-mono text-sm text-cyan-300 transition hover:border-cyan-300 hover:bg-cyan-400/20">Get in touch</a>
+                <div class="flex flex-wrap gap-3">
+                    <a href="mailto:pengzhenguo2021@gmail.com" class="inline-block rounded border border-cyan-400/50 bg-cyan-400/10 px-6 py-2 font-mono text-sm text-cyan-300 transition hover:border-cyan-300 hover:bg-cyan-400/20">Get in touch</a>
+                    <button type="button" id="downloadPdfBtn" class="inline-flex items-center gap-2 rounded border border-slate-500/60 bg-slate-800/40 px-6 py-2 font-mono text-sm text-slate-200 transition hover:border-cyan-400/50 hover:text-cyan-300 disabled:cursor-wait disabled:opacity-60">
+                        <i class="fas fa-file-pdf text-cyan-400/90" aria-hidden="true"></i>
+                        <span>Download PDF</span>
+                    </button>
+                </div>
             </header>
 
             <!-- About -->
@@ -360,6 +366,252 @@
             createPoints();
             draw();
             window.addEventListener("resize", () => { resize(); createPoints(); });
+        })();
+    </script>
+    <script src="https://cdn.jsdelivr.net/npm/@cantoo/pdf-lib@2.11.1/dist/pdf-lib.min.js"></script>
+    <script>
+        (function resumePdfDownload() {
+            const PDF_PASSWORD = "ponthem";
+            const PAGE_WIDTH = 612;
+            const PAGE_HEIGHT = 792;
+            const MARGIN_X = 48;
+            const MARGIN_TOP = 48;
+            const MARGIN_BOTTOM = 48;
+            const CONTENT_WIDTH = PAGE_WIDTH - MARGIN_X * 2;
+            const LINE_GAP = 3;
+
+            function textOf(el) {
+                return (el && el.textContent ? el.textContent : "").replace(/\s+/g, " ").trim();
+            }
+
+            function wrapLines(text, font, size, maxWidth) {
+                const words = text.split(/\s+/).filter(Boolean);
+                const lines = [];
+                let current = "";
+                for (const word of words) {
+                    const next = current ? current + " " + word : word;
+                    if (font.widthOfTextAtSize(next, size) <= maxWidth) {
+                        current = next;
+                    } else {
+                        if (current) lines.push(current);
+                        current = word;
+                    }
+                }
+                if (current) lines.push(current);
+                return lines.length ? lines : [""];
+            }
+
+            function createDrawer(pdfDoc, fonts) {
+                let page = pdfDoc.addPage([PAGE_WIDTH, PAGE_HEIGHT]);
+                let y = PAGE_HEIGHT - MARGIN_TOP;
+
+                function newPage() {
+                    page = pdfDoc.addPage([PAGE_WIDTH, PAGE_HEIGHT]);
+                    y = PAGE_HEIGHT - MARGIN_TOP;
+                }
+
+                function ensureSpace(needed) {
+                    if (y - needed < MARGIN_BOTTOM) newPage();
+                }
+
+                function drawLines(lines, { font, size, color, indent = 0, paragraphGap = 8 }) {
+                    const lineHeight = size + LINE_GAP;
+                    for (let i = 0; i < lines.length; i++) {
+                        ensureSpace(lineHeight);
+                        page.drawText(lines[i], {
+                            x: MARGIN_X + indent,
+                            y: y - size,
+                            size,
+                            font,
+                            color,
+                        });
+                        y -= lineHeight;
+                    }
+                    y -= paragraphGap;
+                }
+
+                function drawWrapped(text, options) {
+                    const lines = wrapLines(text, options.font, options.size, CONTENT_WIDTH - (options.indent || 0));
+                    drawLines(lines, options);
+                }
+
+                function drawSpacer(amount) {
+                    ensureSpace(amount);
+                    y -= amount;
+                }
+
+                return { drawWrapped, drawLines, drawSpacer, ensureSpace, getY: () => y };
+            }
+
+            async function buildPdfBytes() {
+                const { PDFDocument, StandardFonts, rgb } = PDFLib;
+                const pdfDoc = await PDFDocument.create();
+                pdfDoc.setTitle("Pengzhen Guo — Resume");
+                pdfDoc.setAuthor("Pengzhen Guo");
+                const fonts = {
+                    regular: await pdfDoc.embedFont(StandardFonts.Helvetica),
+                    bold: await pdfDoc.embedFont(StandardFonts.HelveticaBold),
+                    mono: await pdfDoc.embedFont(StandardFonts.Courier),
+                };
+                const colors = {
+                    ink: rgb(0.12, 0.16, 0.22),
+                    muted: rgb(0.35, 0.4, 0.48),
+                    accent: rgb(0.08, 0.45, 0.65),
+                };
+                const drawer = createDrawer(pdfDoc, fonts);
+
+                const header = document.querySelector("header");
+                const name = textOf(header && header.querySelector("h1")) || "PENGZHEN GUO";
+                const contact = textOf(header && header.querySelector("p.font-mono"));
+                const tagline = textOf(document.getElementById("typingHeadline")) ||
+                    "Engineering Reliability in an AI World.";
+                const summary = textOf(header && header.querySelector("p.max-w-xl"));
+
+                drawer.drawWrapped(name, { font: fonts.bold, size: 20, color: colors.ink, paragraphGap: 6 });
+                if (contact) {
+                    drawer.drawWrapped(contact, { font: fonts.mono, size: 9, color: colors.accent, paragraphGap: 6 });
+                }
+                drawer.drawWrapped(tagline, { font: fonts.bold, size: 12, color: colors.ink, paragraphGap: 8 });
+                if (summary) {
+                    drawer.drawWrapped(summary, { font: fonts.regular, size: 10, color: colors.muted, paragraphGap: 14 });
+                }
+
+                const about = document.getElementById("about");
+                if (about) {
+                    drawer.drawWrapped("01. About", { font: fonts.bold, size: 12, color: colors.accent, paragraphGap: 8 });
+                    about.querySelectorAll(".space-y-4 > p").forEach((p) => {
+                        drawer.drawWrapped(textOf(p), { font: fonts.regular, size: 10, color: colors.ink, paragraphGap: 6 });
+                    });
+                    const skills = Array.from(about.querySelectorAll("ul li")).map(textOf).filter(Boolean);
+                    if (skills.length) {
+                        drawer.drawSpacer(4);
+                        drawer.drawWrapped("Technologies: " + skills.join(" · "), {
+                            font: fonts.regular,
+                            size: 9,
+                            color: colors.muted,
+                            paragraphGap: 14,
+                        });
+                    }
+                }
+
+                const experience = document.getElementById("experience");
+                if (experience) {
+                    drawer.drawWrapped("02. Experience", { font: fonts.bold, size: 12, color: colors.accent, paragraphGap: 10 });
+                    experience.querySelectorAll(".space-y-8 > div").forEach((role) => {
+                        const title = textOf(role.querySelector("h4"));
+                        const dates = textOf(role.querySelector("span.font-mono"));
+                        const company = textOf(role.querySelector("p.font-mono"));
+                        const desc = textOf(role.querySelector("p.text-sm"));
+                        const tags = Array.from(role.querySelectorAll(".flex.flex-wrap span")).map(textOf).filter(Boolean);
+                        drawer.drawWrapped(title + (dates ? "  —  " + dates : ""), {
+                            font: fonts.bold,
+                            size: 11,
+                            color: colors.ink,
+                            paragraphGap: 3,
+                        });
+                        if (company) {
+                            drawer.drawWrapped(company, { font: fonts.mono, size: 9, color: colors.accent, paragraphGap: 4 });
+                        }
+                        if (desc) {
+                            drawer.drawWrapped(desc, { font: fonts.regular, size: 10, color: colors.muted, paragraphGap: 4 });
+                        }
+                        if (tags.length) {
+                            drawer.drawWrapped(tags.join(" · "), { font: fonts.regular, size: 8, color: colors.muted, paragraphGap: 12 });
+                        } else {
+                            drawer.drawSpacer(6);
+                        }
+                    });
+                }
+
+                const projects = document.getElementById("projects");
+                if (projects) {
+                    drawer.drawWrapped("03. Projects", { font: fonts.bold, size: 12, color: colors.accent, paragraphGap: 10 });
+                    projects.querySelectorAll(".space-y-6 > a").forEach((card) => {
+                        const title = textOf(card.querySelector("h4"));
+                        const desc = textOf(card.querySelector("p.text-sm"));
+                        const stack = Array.from(card.querySelectorAll("ul li")).map(textOf).filter(Boolean);
+                        drawer.drawWrapped(title, { font: fonts.bold, size: 11, color: colors.ink, paragraphGap: 3 });
+                        if (desc) {
+                            drawer.drawWrapped(desc, { font: fonts.regular, size: 10, color: colors.muted, paragraphGap: 4 });
+                        }
+                        if (stack.length) {
+                            drawer.drawWrapped(stack.join(" · "), { font: fonts.regular, size: 8, color: colors.muted, paragraphGap: 12 });
+                        } else {
+                            drawer.drawSpacer(6);
+                        }
+                    });
+                }
+
+                const education = document.getElementById("education");
+                if (education) {
+                    drawer.drawWrapped("04. Education", { font: fonts.bold, size: 12, color: colors.accent, paragraphGap: 8 });
+                    const school = textOf(education.querySelector("h4"));
+                    const degree = textOf(education.querySelector("p.font-mono"));
+                    const langs = textOf(education.querySelector("p.mt-4"));
+                    if (school) {
+                        drawer.drawWrapped(school, { font: fonts.bold, size: 11, color: colors.ink, paragraphGap: 3 });
+                    }
+                    if (degree) {
+                        drawer.drawWrapped(degree, { font: fonts.mono, size: 9, color: colors.accent, paragraphGap: 6 });
+                    }
+                    if (langs) {
+                        drawer.drawWrapped(langs, { font: fonts.regular, size: 10, color: colors.muted, paragraphGap: 8 });
+                    }
+                }
+
+                pdfDoc.encrypt({
+                    userPassword: PDF_PASSWORD,
+                    ownerPassword: PDF_PASSWORD,
+                    permissions: {
+                        printing: "highResolution",
+                        modifying: false,
+                        copying: false,
+                        annotating: false,
+                        fillingForms: false,
+                        contentAccessibility: true,
+                        documentAssembly: false,
+                    },
+                });
+
+                return pdfDoc.save();
+            }
+
+            function triggerDownload(bytes, filename) {
+                const blob = new Blob([bytes], { type: "application/pdf" });
+                const url = URL.createObjectURL(blob);
+                const link = document.createElement("a");
+                link.href = url;
+                link.download = filename;
+                document.body.appendChild(link);
+                link.click();
+                link.remove();
+                setTimeout(() => URL.revokeObjectURL(url), 1000);
+            }
+
+            const btn = document.getElementById("downloadPdfBtn");
+            if (!btn) return;
+            const label = btn.querySelector("span");
+
+            btn.addEventListener("click", async () => {
+                if (btn.disabled) return;
+                if (typeof PDFLib === "undefined") {
+                    alert("PDF library failed to load. Please refresh and try again.");
+                    return;
+                }
+                btn.disabled = true;
+                const previous = label ? label.textContent : "";
+                if (label) label.textContent = "Preparing…";
+                try {
+                    const bytes = await buildPdfBytes();
+                    triggerDownload(bytes, "Pengzhen_Guo_Resume.pdf");
+                } catch (err) {
+                    console.error(err);
+                    alert("Could not create the PDF. Please try again.");
+                } finally {
+                    btn.disabled = false;
+                    if (label) label.textContent = previous || "Download PDF";
+                }
+            });
         })();
     </script>
 </body>

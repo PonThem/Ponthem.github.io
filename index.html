@@ -47,47 +47,113 @@
         .nav-link:hover, .nav-link.active { color: #38bdf8; }
         .project-card { transition: transform 0.2s, border-color 0.2s, box-shadow 0.2s; }
         .project-card:hover { transform: translateY(-2px); border-color: rgba(56, 189, 248, 0.5); box-shadow: 0 0 30px rgba(56, 189, 248, 0.15); }
+        .hero-shell {
+            min-height: calc(100vh - 5.5rem);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            position: relative;
+        }
+        .hero-shell::before {
+            content: "";
+            position: absolute;
+            inset: -2rem -1rem auto;
+            height: min(70vh, 34rem);
+            background:
+                radial-gradient(ellipse 70% 55% at 50% 35%, rgba(56, 189, 248, 0.12), transparent 70%),
+                radial-gradient(ellipse 45% 40% at 80% 20%, rgba(34, 197, 94, 0.08), transparent 65%);
+            pointer-events: none;
+            z-index: -1;
+        }
+        .highlight-row {
+            border-top: 1px solid rgba(148, 163, 184, 0.18);
+            padding: 1rem 0;
+            display: grid;
+            gap: 0.35rem 1.5rem;
+        }
+        @media (min-width: 640px) {
+            .highlight-row {
+                grid-template-columns: 11rem minmax(0, 1fr);
+                align-items: baseline;
+            }
+        }
+        .highlight-row:last-child { border-bottom: 1px solid rgba(148, 163, 184, 0.18); }
+        @keyframes riseIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .rise-in { animation: riseIn 0.7s ease-out both; }
+        .rise-in-delay { animation-delay: 0.15s; }
     </style>
 </head>
 <body class="font-sans min-h-screen antialiased">
     <canvas id="networkCanvas" aria-hidden="true"></canvas>
 
-    <div class="mx-auto flex max-w-6xl flex-col gap-12 px-5 py-12 lg:flex-row lg:gap-20 lg:px-10">
-        <!-- Sidebar -->
-        <aside class="lg:sticky lg:top-8 lg:h-fit lg:w-48 shrink-0">
-            <a href="#" class="font-mono text-lg font-bold text-slate-100">PG</a>
-            <nav class="mt-8 flex flex-wrap gap-x-6 gap-y-2 lg:flex-col lg:gap-4" aria-label="Main">
-                <a href="#about" class="nav-link text-sm text-slate-400 hover:text-cyan-300">About</a>
-                <a href="#experience" class="nav-link text-sm text-slate-400 hover:text-cyan-300">Experience</a>
-                <a href="#projects" class="nav-link text-sm text-slate-400 hover:text-cyan-300">Projects</a>
-                <a href="#education" class="nav-link text-sm text-slate-400 hover:text-cyan-300">Education</a>
+    <div class="mx-auto max-w-3xl px-5 pb-16 pt-6 sm:px-8 lg:max-w-4xl">
+        <!-- Top bar: brand mark + nav (single composition, not a sidebar dashboard) -->
+        <div class="flex flex-wrap items-center justify-between gap-4 border-b border-slate-700/50 pb-5">
+            <a href="#" class="font-mono text-lg font-bold tracking-wide text-slate-100">PG</a>
+            <nav class="flex flex-wrap gap-x-5 gap-y-2" aria-label="Main">
+                <a href="#highlights" class="nav-link font-mono text-xs uppercase tracking-wider text-slate-400 hover:text-cyan-300">Strengths</a>
+                <a href="#about" class="nav-link font-mono text-xs uppercase tracking-wider text-slate-400 hover:text-cyan-300">About</a>
+                <a href="#experience" class="nav-link font-mono text-xs uppercase tracking-wider text-slate-400 hover:text-cyan-300">Experience</a>
+                <a href="#projects" class="nav-link font-mono text-xs uppercase tracking-wider text-slate-400 hover:text-cyan-300">Projects</a>
+                <a href="#education" class="nav-link font-mono text-xs uppercase tracking-wider text-slate-400 hover:text-cyan-300">Education</a>
             </nav>
-            <div class="mt-8 flex gap-4">
+            <div class="flex gap-4">
                 <a href="https://github.com/guopengzhen" target="_blank" rel="noopener noreferrer" class="text-slate-400 transition hover:text-cyan-300" aria-label="GitHub"><i class="fab fa-github text-lg"></i></a>
                 <a href="mailto:pengzhenguo2021@gmail.com" class="text-slate-400 transition hover:text-cyan-300" aria-label="Email"><i class="fas fa-envelope text-lg"></i></a>
             </div>
-        </aside>
+        </div>
 
-        <!-- Main content -->
-        <main class="min-w-0 flex-1 space-y-24">
-            <!-- Hero -->
-            <header class="space-y-4">
-                <p class="font-mono text-sm text-cyan-400">Taichung City, Taiwan · (+886) 0981-079-526 · Senior Site Reliability Engineer (SRE) | Technical Lead</p>
-                <h1 class="font-mono text-3xl font-bold text-slate-100 sm:text-4xl">PENGZHEN GUO</h1>
-                <h2 id="typingHeadline" class="terminal-cursor font-mono text-2xl font-semibold text-slate-200 sm:text-3xl"></h2>
-                <p class="max-w-xl text-slate-400">Senior Software Engineer with over 6 years of experience in full-stack development, cloud infrastructure, and technical leadership. Currently serving as an Azure AI Services SRE.</p>
-                <div class="flex flex-wrap gap-3">
-                    <a href="mailto:pengzhenguo2021@gmail.com" class="inline-block rounded border border-cyan-400/50 bg-cyan-400/10 px-6 py-2 font-mono text-sm text-cyan-300 transition hover:border-cyan-300 hover:bg-cyan-400/20">Get in touch</a>
-                    <button type="button" id="downloadPdfBtn" class="inline-flex items-center gap-2 rounded border border-slate-500/60 bg-slate-800/40 px-6 py-2 font-mono text-sm text-slate-200 transition hover:border-cyan-400/50 hover:text-cyan-300 disabled:cursor-wait disabled:opacity-60">
+        <main class="space-y-20 sm:space-y-24">
+            <!-- Hero: brand-first first viewport -->
+            <header class="hero-shell rise-in space-y-5 py-10 sm:py-14">
+                <p class="font-mono text-xs uppercase tracking-[0.2em] text-cyan-400/90 sm:text-sm">Senior SRE · Technical Lead · Taichung, Taiwan</p>
+                <h1 class="font-mono text-4xl font-bold leading-none tracking-tight text-slate-100 sm:text-5xl md:text-6xl">PENGZHEN GUO</h1>
+                <h2 id="typingHeadline" class="terminal-cursor max-w-2xl font-mono text-xl font-semibold text-slate-200 sm:text-2xl md:text-3xl"></h2>
+                <p class="max-w-xl text-base text-slate-400 sm:text-lg">Azure AI Services SRE with 6+ years across full-stack, cloud infrastructure, and technical leadership.</p>
+                <p class="font-mono text-xs text-slate-500">(+886) 0981-079-526 · pengzhenguo2021@gmail.com</p>
+                <div class="flex flex-wrap gap-3 pt-1">
+                    <a href="mailto:pengzhenguo2021@gmail.com" class="inline-block rounded border border-cyan-400/50 bg-cyan-400/10 px-6 py-2.5 font-mono text-sm text-cyan-300 transition hover:border-cyan-300 hover:bg-cyan-400/20 hover:shadow-glowBlue">Get in touch</a>
+                    <button type="button" id="downloadPdfBtn" class="inline-flex items-center gap-2 rounded border border-slate-500/60 bg-slate-800/40 px-6 py-2.5 font-mono text-sm text-slate-200 transition hover:border-cyan-400/50 hover:text-cyan-300 disabled:cursor-wait disabled:opacity-60">
                         <i class="fas fa-file-pdf text-cyan-400/90" aria-hidden="true"></i>
                         <span>Download PDF</span>
                     </button>
                 </div>
             </header>
 
+            <!-- Strengths / highlights band — mouthpiece advantages first -->
+            <section id="highlights" class="rise-in rise-in-delay scroll-mt-24">
+                <h3 class="mb-2 font-mono text-sm font-medium tracking-wide text-cyan-400"><span class="section-num">01. </span>Strengths</h3>
+                <p class="mb-6 max-w-2xl text-sm text-slate-400">What I lead with: reliability under pressure, hands-on leadership, bilingual delivery, and a practical AI stack.</p>
+                <dl id="highlightList" class="font-mono">
+                    <div class="highlight-row" data-highlight="sre">
+                        <dt class="text-xs uppercase tracking-wider text-cyan-400/90">SRE / Livesite</dt>
+                        <dd class="font-sans text-sm text-slate-300">Azure AI Services SRE — livesite incidents, customer technical support, TSG/SOP ownership, and cross-team incident communication in English.</dd>
+                    </div>
+                    <div class="highlight-row" data-highlight="leadership">
+                        <dt class="text-xs uppercase tracking-wider text-cyan-400/90">Tech Lead / PM</dt>
+                        <dd class="font-sans text-sm text-slate-300">1 year as project manager, 2 years as tech leader of a development team, and 1 year as on-site lead of an SRE team — including leading a 5-member group.</dd>
+                    </div>
+                    <div class="highlight-row" data-highlight="bilingual">
+                        <dt class="text-xs uppercase tracking-wider text-cyan-400/90">Bilingual teams</dt>
+                        <dd class="font-sans text-sm text-slate-300">Cross-team and cross-culture delivery in Chinese and English (English B2, TOEFL ITP 557); collaboration with US engineering teams.</dd>
+                    </div>
+                    <div class="highlight-row" data-highlight="ai">
+                        <dt class="text-xs uppercase tracking-wider text-cyan-400/90">Frontier AI</dt>
+                        <dd class="font-sans text-sm text-slate-300">Hands-on interest in frontier AI study and implementation — Copilot apps, RAG, and SRE Agent workflows in production contexts.</dd>
+                    </div>
+                    <div class="highlight-row" data-highlight="stack">
+                        <dt class="text-xs uppercase tracking-wider text-cyan-400/90">Stack</dt>
+                        <dd class="font-sans text-sm text-slate-300">Azure · Kubernetes · Docker · Java / Spring Boot · Python · Node.js · AWS · Vue / NestJS · PostgreSQL / MySQL · Kusto · Power Automate</dd>
+                    </div>
+                </dl>
+            </section>
+
             <!-- About -->
             <section id="about" class="scroll-mt-24">
-                <h3 class="mb-6 font-mono text-sm font-medium tracking-wide text-cyan-400"><span class="section-num">01. </span>About</h3>
+                <h3 class="mb-6 font-mono text-sm font-medium tracking-wide text-cyan-400"><span class="section-num">02. </span>About</h3>
                 <div class="space-y-4 text-slate-300">
                     <p>
                         Senior Software Engineer with over 6 years of experience in full-stack development, cloud infrastructure, and technical leadership. Currently serving as an Azure AI Services SRE. Experience includes 1 year as a project manager, 2 years as tech leader of a development team, and 1 year as on-site lead of an SRE team. Strong at coding; interested in frontier AI technical study and implementation; enjoy cross-team and cross-culture communication in Chinese and English; responsible for a team. Background also includes designing distributed backend systems (Java/Spring Boot, Node.js) and implementing complex algorithms for AGV and GIS applications.
@@ -121,7 +187,7 @@
 
             <!-- Experience -->
             <section id="experience" class="scroll-mt-24">
-                <h3 class="mb-10 font-mono text-sm font-medium tracking-wide text-cyan-400"><span class="section-num">02. </span>Experience</h3>
+                <h3 class="mb-10 font-mono text-sm font-medium tracking-wide text-cyan-400"><span class="section-num">03. </span>Experience</h3>
                 <div class="space-y-8">
                     <div class="relative pl-6 before:absolute before:left-0 before:top-0 before:h-full before:w-px before:bg-cyan-400/40">
                         <div class="flex flex-wrap items-baseline justify-between gap-2">
@@ -192,7 +258,7 @@
 
             <!-- Projects -->
             <section id="projects" class="scroll-mt-24">
-                <h3 class="mb-10 font-mono text-sm font-medium tracking-wide text-cyan-400"><span class="section-num">03. </span>Projects</h3>
+                <h3 class="mb-10 font-mono text-sm font-medium tracking-wide text-cyan-400"><span class="section-num">04. </span>Projects</h3>
                 <div class="space-y-6">
                     <a href="#" class="project-card glass-card group block rounded-lg border border-slate-600/30 p-6">
                         <div class="flex flex-wrap items-center justify-between gap-2">
@@ -289,7 +355,7 @@
 
             <!-- Education -->
             <section id="education" class="scroll-mt-24">
-                <h3 class="mb-6 font-mono text-sm font-medium tracking-wide text-cyan-400"><span class="section-num">04. </span>Education</h3>
+                <h3 class="mb-6 font-mono text-sm font-medium tracking-wide text-cyan-400"><span class="section-num">05. </span>Education</h3>
                 <div class="space-y-2">
                     <h4 class="font-semibold text-slate-100">Tongji University · China</h4>
                     <p class="font-mono text-sm text-cyan-400/90">Bachelor of Software Engineering | Sep 2008 – Jul 2013</p>
@@ -468,23 +534,43 @@
 
                 const header = document.querySelector("header");
                 const name = textOf(header && header.querySelector("h1")) || "PENGZHEN GUO";
-                const contact = textOf(header && header.querySelector("p.font-mono"));
+                const roleLine = textOf(header && header.querySelector("p.font-mono.text-xs"));
+                const contact = textOf(header && header.querySelector("p.font-mono.text-slate-500"));
                 const tagline = textOf(document.getElementById("typingHeadline")) ||
                     "Engineering Reliability in an AI World.";
                 const summary = textOf(header && header.querySelector("p.max-w-xl"));
 
                 drawer.drawWrapped(name, { font: fonts.bold, size: 20, color: colors.ink, paragraphGap: 6 });
+                if (roleLine) {
+                    drawer.drawWrapped(roleLine, { font: fonts.mono, size: 9, color: colors.accent, paragraphGap: 4 });
+                }
                 if (contact) {
-                    drawer.drawWrapped(contact, { font: fonts.mono, size: 9, color: colors.accent, paragraphGap: 6 });
+                    drawer.drawWrapped(contact, { font: fonts.mono, size: 9, color: colors.muted, paragraphGap: 6 });
                 }
                 drawer.drawWrapped(tagline, { font: fonts.bold, size: 12, color: colors.ink, paragraphGap: 8 });
                 if (summary) {
                     drawer.drawWrapped(summary, { font: fonts.regular, size: 10, color: colors.muted, paragraphGap: 14 });
                 }
 
+                const highlights = document.getElementById("highlights");
+                if (highlights) {
+                    drawer.drawWrapped("01. Strengths", { font: fonts.bold, size: 12, color: colors.accent, paragraphGap: 8 });
+                    highlights.querySelectorAll("#highlightList .highlight-row").forEach((row) => {
+                        const label = textOf(row.querySelector("dt"));
+                        const detail = textOf(row.querySelector("dd"));
+                        if (label) {
+                            drawer.drawWrapped(label, { font: fonts.bold, size: 10, color: colors.ink, paragraphGap: 2 });
+                        }
+                        if (detail) {
+                            drawer.drawWrapped(detail, { font: fonts.regular, size: 10, color: colors.muted, paragraphGap: 8 });
+                        }
+                    });
+                    drawer.drawSpacer(4);
+                }
+
                 const about = document.getElementById("about");
                 if (about) {
-                    drawer.drawWrapped("01. About", { font: fonts.bold, size: 12, color: colors.accent, paragraphGap: 8 });
+                    drawer.drawWrapped("02. About", { font: fonts.bold, size: 12, color: colors.accent, paragraphGap: 8 });
                     about.querySelectorAll(".space-y-4 > p").forEach((p) => {
                         drawer.drawWrapped(textOf(p), { font: fonts.regular, size: 10, color: colors.ink, paragraphGap: 6 });
                     });
@@ -502,7 +588,7 @@
 
                 const experience = document.getElementById("experience");
                 if (experience) {
-                    drawer.drawWrapped("02. Experience", { font: fonts.bold, size: 12, color: colors.accent, paragraphGap: 10 });
+                    drawer.drawWrapped("03. Experience", { font: fonts.bold, size: 12, color: colors.accent, paragraphGap: 10 });
                     experience.querySelectorAll(".space-y-8 > div").forEach((role) => {
                         const title = textOf(role.querySelector("h4"));
                         const dates = textOf(role.querySelector("span.font-mono"));
@@ -531,7 +617,7 @@
 
                 const projects = document.getElementById("projects");
                 if (projects) {
-                    drawer.drawWrapped("03. Projects", { font: fonts.bold, size: 12, color: colors.accent, paragraphGap: 10 });
+                    drawer.drawWrapped("04. Projects", { font: fonts.bold, size: 12, color: colors.accent, paragraphGap: 10 });
                     projects.querySelectorAll(".space-y-6 > a").forEach((card) => {
                         const title = textOf(card.querySelector("h4"));
                         const desc = textOf(card.querySelector("p.text-sm"));
@@ -550,7 +636,7 @@
 
                 const education = document.getElementById("education");
                 if (education) {
-                    drawer.drawWrapped("04. Education", { font: fonts.bold, size: 12, color: colors.accent, paragraphGap: 8 });
+                    drawer.drawWrapped("05. Education", { font: fonts.bold, size: 12, color: colors.accent, paragraphGap: 8 });
                     const school = textOf(education.querySelector("h4"));
                     const degree = textOf(education.querySelector("p.font-mono"));
                     const langs = textOf(education.querySelector("p.mt-4"));
